@@ -141,8 +141,17 @@ export default function Compare({ plays, settings }) {
         </div>
       </div>
 
-      {/* Past-production benchmark — always visible for context */}
-      <BenchmarkPanel settings={settings} className="mb-6" emptyHint />
+      {/* Past-production benchmark — always visible, with projections for the picks */}
+      <BenchmarkPanel
+        settings={settings}
+        className="mb-6"
+        emptyHint
+        candidates={selected.map((p) => ({
+          id: p.id,
+          title: p.title || '(untitled)',
+          draw: Number(p.research?.fit?.localDraw) || 0,
+        }))}
+      />
 
       {selected.length < 2 ? (
         <EmptyState

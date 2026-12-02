@@ -20,7 +20,9 @@ export const GENRES = [
 // Built-in past-production box-office results (real numbers from this venue),
 // used to pre-seed the demand benchmark. Bump PAST_SEED_VERSION whenever this
 // list grows so existing users/boards pick up the additions once.
-export const PAST_SEED_VERSION = 2
+// Bumped to 3 to recover devices/boards that a buggy merge left stuck on just
+// the first seed; the gate fix in storage.js ensures the re-seed actually runs.
+export const PAST_SEED_VERSION = 3
 export const SEED_PRODUCTIONS = [
   {
     id: 'tkam',
@@ -82,7 +84,7 @@ export const DEFAULT_SETTINGS = {
 }
 
 // Visible build tag so it's unambiguous which deployed version is loaded.
-export const APP_VERSION = '29'
+export const APP_VERSION = '30'
 
 // AI venue-fit scoring categories (each rated 1–10 for the user's venue).
 export const FIT_CATEGORIES = [

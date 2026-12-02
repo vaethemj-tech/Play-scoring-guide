@@ -76,7 +76,7 @@ export default function App() {
       // Gate the seed-merge on the BOARD's version (not this device's), so a
       // board saved before a seed was added picks it up exactly once.
       setSettings((prev) =>
-        mergeSeedProductions({ ...prev, ...data.shared }, data.shared.pastSeedVersion),
+        mergeSeedProductions({ ...prev, ...data.shared }, data.shared.pastSeedVersion || 0),
       )
     }
     if (Array.isArray(data.matrices)) setMatrices(normalizeMatrices(data.matrices))

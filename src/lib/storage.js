@@ -97,14 +97,15 @@ export function savePlays(plays) {
 }
 
 // Merges any built-in seed productions the user hasn't seen yet (by id) into
-// their list, once per seed version. Gated by `baseVersion` — pass the version
-// that the incoming list was saved under (local settings, or a cloud board's
-// shared version) so an older set re-seeds exactly once and later deletions of
-// seeded items aren't resurrected. Returns a new settings object.
-export function mergeSeedProductions(settings, baseVersion) {
-  const current = Number(
-    baseVersion != null ? baseVersion : settings?.pastSeedVersion,
-  ) || 0
+// their list, once per seed version. Gated SOLELY by `baseVersion` — the version
+// the incoming list was actually saved under (local settings, or a cloud board's
+// shared version); pass `|| 0` so a missing version counts as 0 and re-seeds.
+// (It must NOT fall back to settings.pastSeedVersion, which may already carry the
+// current default and would wrongly block the merge.) Later deletions of seeded
+// items aren't resurrected because they save the current version. Returns a new
+// settings object.
+export function mergeSeedProductions(settings, baseVersion = 0) {
+  const current = Number(baseVersion) || 0
   const list = Array.isArray(settings?.pastProductions) ? settings.pastProductions : []
   if (current >= PAST_SEED_VERSION) {
     return { ...settings, pastProductions: list, pastSeedVersion: PAST_SEED_VERSION }
@@ -130,7 +131,7 @@ export function loadSettings() {
       maxScore: Number(parsed.maxScore) || DEFAULT_SETTINGS.maxScore,
     }
     // Add any newly-seeded past productions once (respects prior deletions).
-    return mergeSeedProductions(merged, parsed.pastSeedVersion)
+    return mergeSeedProductions(merged, parsed.pastSeedVersion || 0)
   } catch {
     return { ...DEFAULT_SETTINGS }
   }

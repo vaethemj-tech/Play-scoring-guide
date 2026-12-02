@@ -248,7 +248,14 @@ export default function SeasonMatrix({ plays, matrices, setMatrices, settings })
         include any of these options in the exported PDF.
       </p>
 
-      <BenchmarkPanel settings={settings} className="mb-4" emptyHint />
+      <BenchmarkPanel
+        settings={settings}
+        className="mb-4"
+        emptyHint
+        candidates={shows
+          .filter(Boolean)
+          .map((p) => ({ id: p.id, title: p.title || '(untitled)', draw: Number(p.research?.fit?.localDraw) || 0 }))}
+      />
 
       {!hasKey && (
         <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
