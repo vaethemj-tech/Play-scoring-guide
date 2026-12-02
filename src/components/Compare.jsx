@@ -92,6 +92,7 @@ export default function Compare({ plays, settings }) {
     return (
       <div>
         <h2 className="mb-4 text-xl font-bold text-slate-800">Compare</h2>
+        <BenchmarkPanel settings={settings} className="mb-6" emptyHint />
         <EmptyState
           title="No plays to compare"
           message="Add plays (and run research on them) first. Then pick two or more here to compare their scores and research side by side."
@@ -140,6 +141,9 @@ export default function Compare({ plays, settings }) {
         </div>
       </div>
 
+      {/* Past-production benchmark — always visible for context */}
+      <BenchmarkPanel settings={settings} className="mb-6" emptyHint />
+
       {selected.length < 2 ? (
         <EmptyState
           title="Pick at least two plays"
@@ -147,9 +151,6 @@ export default function Compare({ plays, settings }) {
         />
       ) : (
         <>
-          {/* Past-production benchmark for context */}
-          <BenchmarkPanel settings={settings} className="mb-6" />
-
           {/* AI compare & contrast */}
           <div className="card mb-6 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">

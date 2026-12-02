@@ -21,12 +21,25 @@ function money(n) {
   return n == null ? null : '$' + n.toLocaleString(undefined, { maximumFractionDigits: 0 })
 }
 
-export default function BenchmarkPanel({ settings, className = '' }) {
+export default function BenchmarkPanel({ settings, className = '', emptyHint = false }) {
   const list = (Array.isArray(settings?.pastProductions) ? settings.pastProductions : [])
     .filter((p) => p && p.title?.trim())
     .map((p) => ({ ...p, _rev: parseMoney(p.revenue), _tix: parseTickets(p.tickets) }))
 
-  if (!list.length) return null
+  if (!list.length) {
+    if (!emptyHint) return null
+    return (
+      <div className={`card p-4 ${className}`}>
+        <h3 className="text-base font-semibold text-slate-800">
+          Past Productions — Box-Office Benchmark
+        </h3>
+        <p className="mt-1 text-sm text-slate-500">
+          No past productions yet. Add your real ticket sales in{' '}
+          <strong>Settings → Past Productions</strong> and they'll show here as a draw benchmark.
+        </p>
+      </div>
+    )
+  }
 
   const sorted = [...list].sort((a, b) => (b._rev ?? b._tix ?? 0) - (a._rev ?? a._tix ?? 0))
   const maxRev = Math.max(...sorted.map((p) => p._rev ?? 0), 1)

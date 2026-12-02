@@ -165,6 +165,7 @@ export default function SeasonMatrix({ plays, matrices, setMatrices, settings })
     return (
       <div>
         <h2 className="mb-4 text-xl font-bold text-slate-800">Season Balance Matrix</h2>
+        <BenchmarkPanel settings={settings} className="mb-4" emptyHint />
         <EmptyState
           title="No plays yet"
           message="Add some plays first. Then choose three for the matrix, auto-fill it from their data or type your own values, and get an AI review of the season's balance."
@@ -247,7 +248,7 @@ export default function SeasonMatrix({ plays, matrices, setMatrices, settings })
         include any of these options in the exported PDF.
       </p>
 
-      <BenchmarkPanel settings={settings} className="mb-4" />
+      <BenchmarkPanel settings={settings} className="mb-4" emptyHint />
 
       {!hasKey && (
         <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
