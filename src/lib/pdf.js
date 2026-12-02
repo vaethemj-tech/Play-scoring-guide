@@ -99,6 +99,9 @@ export function generateReport(rankedPlays, settings, options = {}) {
     margin: { left: 48, right: 48 },
   })
 
+  // ---- Past box-office benchmark (the basis for the draw scores) ----
+  addBenchmarkSection(doc, settings)
+
   // ---- Season Balance Matrix pages (optional, one per chosen option) ----
   if (Array.isArray(options.matrices) && options.matrices.length) {
     if (options.matrices.length > 1) addMatricesSummaryPage(doc, options.matrices)
@@ -287,6 +290,53 @@ export function generateReport(rankedPlays, settings, options = {}) {
 
   const safeName = (settings.theaterName || 'theater').replace(/[^a-z0-9]+/gi, '-').toLowerCase()
   doc.save(`${safeName}-play-report-${settings.seasonYear || ''}.pdf`)
+}
+
+// Renders the venue's real past-production box-office results — the benchmark
+// the AI calibrates draw / audience-appeal against — below the ranked summary.
+function addBenchmarkSection(doc, settings) {
+  const list = Array.isArray(settings.pastProductions)
+    ? settings.pastProductions.filter((p) => p && p.title?.trim())
+    : []
+  if (!list.length) return
+
+  const pageW = doc.internal.pageSize.getWidth()
+  const pageH = doc.internal.pageSize.getHeight()
+  let y = (doc.lastAutoTable?.finalY || 76) + 36
+  // Keep the heading, note, and at least a couple of rows together.
+  if (y > pageH - 200) {
+    doc.addPage()
+    y = 56
+  }
+
+  sectionHeading(doc, 'Past Box-Office Results', y)
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(9)
+  doc.setTextColor(...GRAY)
+  const note =
+    'Real results from recent productions at this venue — the local demand benchmark the venue-fit draw scores are measured against.'
+  let ny = y + 24
+  doc.splitTextToSize(note, pageW - 96).forEach((ln) => {
+    doc.text(ln, 48, ny)
+    ny += 12
+  })
+
+  autoTable(doc, {
+    startY: ny + 8,
+    head: [['Production', 'Season', 'Genre', 'Tickets sold', 'Revenue']],
+    body: list.map((p) => [
+      p.title?.trim() || '—',
+      p.season?.trim() || '—',
+      p.genre?.trim() || '—',
+      p.tickets?.trim() || '—',
+      p.revenue?.trim() || '—',
+    ]),
+    styles: { fontSize: 9, cellPadding: 5, valign: 'top' },
+    headStyles: { fillColor: PRIMARY, textColor: 255 },
+    alternateRowStyles: { fillColor: [241, 245, 249] },
+    columnStyles: { 0: { fontStyle: 'bold' }, 4: { halign: 'right' } },
+    margin: { left: 48, right: 48 },
+  })
 }
 
 function addMatricesSummaryPage(doc, items) {
