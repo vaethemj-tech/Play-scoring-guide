@@ -547,7 +547,15 @@ Assess the season's overall balance and variety across genre, tone, cast size, t
 
 This theater does NOT produce musicals — do not recommend a musical for the Wildcard or elsewhere; suggest only non-musical plays.
 
-Format for easy reading: use a few short labeled points or simple dash bullets, not one dense block. Be concise and board-ready.`
+Return ONLY a JSON object (no markdown, no code fences, no commentary) with exactly these keys:
+{
+  "balanceLabel": "overall verdict — exactly one of: Well balanced, Mostly balanced, Needs work",
+  "assessment": "1-2 plain-language sentences summarizing the season's balance",
+  "strengths": ["2-4 short phrases on what's working — good variety or smart contrasts; one short line each"],
+  "gaps": ["2-4 short phrases on redundancy or what's missing; one short line each"],
+  "wildcard": "1-2 sentences naming specifically what the Wildcard (\\"${wildcardLabel}\\") slot should provide to balance the season"
+}
+Keep every bullet to a single short line (no sub-bullets, no markdown). Be concrete and board-ready.`
 
   const res = await callAnthropic(apiKey, {
     model: RESEARCH_MODEL,
@@ -560,7 +568,33 @@ Format for easy reading: use a few short labeled points or simple dash bullets, 
     .join('\n')
     .trim()
   if (!text) throw new Error('The model returned no review. Please try again.')
-  return text
+  return normalizeReview(parseJsonCandidate(text), text)
+}
+
+// Shapes the balance-review result into { balanceLabel, assessment, strengths[],
+// gaps[], wildcard }. Falls back to { raw } so a non-JSON reply is still shown.
+function normalizeReview(data, rawText) {
+  if (!data || typeof data !== 'object') return { raw: rawText || '' }
+  const arr = (v) =>
+    Array.isArray(v)
+      ? v.map((s) => String(s).trim()).filter(Boolean)
+      : v
+        ? [String(v).trim()]
+        : []
+  const labels = ['Well balanced', 'Mostly balanced', 'Needs work']
+  const label = labels.find((l) => l.toLowerCase() === String(data.balanceLabel || '').trim().toLowerCase())
+  const out = {
+    balanceLabel: label || '',
+    assessment: String(data.assessment || '').trim(),
+    strengths: arr(data.strengths),
+    gaps: arr(data.gaps),
+    wildcard: String(data.wildcard || '').trim(),
+  }
+  // If nothing structured came back, keep the raw text so it isn't lost.
+  if (!out.assessment && !out.strengths.length && !out.gaps.length && !out.wildcard) {
+    return { raw: rawText || '' }
+  }
+  return out
 }
 
 // Given one "seed" show, recommends two more shows to build a balanced season

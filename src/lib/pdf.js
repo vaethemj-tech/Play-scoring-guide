@@ -398,7 +398,7 @@ function addMatrixPage(doc, matrix, shows) {
   let y = doc.lastAutoTable.finalY + 22
   const blocks = [
     ['Recommended Season (AI)', matrix.recommendationText],
-    ['Balance Review (AI)', matrix.reviewText],
+    ['Balance Review (AI)', reviewToText(matrix.reviewText)],
   ]
   blocks.forEach(([label, text]) => {
     if (!text) return
@@ -418,6 +418,25 @@ function addMatrixPage(doc, matrix, shows) {
     })
     y += 12
   })
+}
+
+// Flattens a structured balance review (or a legacy string) into plain text
+// with simple labels and dash bullets for the PDF.
+function reviewToText(r) {
+  if (!r) return ''
+  if (typeof r === 'string') return r
+  if (r.raw) return r.raw
+  const parts = []
+  if (r.balanceLabel) parts.push(`Overall: ${r.balanceLabel}`)
+  if (r.assessment) parts.push(r.assessment)
+  if (Array.isArray(r.strengths) && r.strengths.length) {
+    parts.push('Strengths:\n' + r.strengths.map((s) => `- ${s}`).join('\n'))
+  }
+  if (Array.isArray(r.gaps) && r.gaps.length) {
+    parts.push('Watch-outs & gaps:\n' + r.gaps.map((s) => `- ${s}`).join('\n'))
+  }
+  if (r.wildcard) parts.push(`Wildcard recommendation: ${r.wildcard}`)
+  return parts.join('\n\n')
 }
 
 function sectionHeading(doc, text, y) {
