@@ -17,6 +17,43 @@ export const GENRES = [
   'Other',
 ]
 
+// Built-in past-production box-office results (real numbers from this venue),
+// used to pre-seed the demand benchmark. Bump PAST_SEED_VERSION whenever this
+// list grows so existing users/boards pick up the additions once.
+export const PAST_SEED_VERSION = 2
+export const SEED_PRODUCTIONS = [
+  {
+    id: 'tkam',
+    title: 'To Kill a Mockingbird',
+    season: '2026',
+    genre: 'Drama (stage adaptation of a classic novel)',
+    tickets: '483 tickets sold (477 paid + 6 comps)',
+    revenue: '$9,661.81',
+    notes:
+      'Attendance by type: Senior 271, Adult 186, Student 20, Comp 6. Older-adult and adult skew. A recognizable literary title — our strongest recent draw and the high-water mark for local box-office demand.',
+  },
+  {
+    id: 'beyond-therapy',
+    title: 'Beyond Therapy',
+    season: '2026',
+    genre: 'Comedy (Christopher Durang)',
+    tickets: '216 tickets sold (208 paid + 8 comps)',
+    revenue: '$4,258.26',
+    notes:
+      'Attendance by type: Adult 106, Senior 100, Student 2, Comp 8. Balanced adult/senior comedy crowd; a solid mid-level draw for a non-blockbuster straight play.',
+  },
+  {
+    id: 'broadway-diva-cabaret',
+    title: 'Broadway Diva Cabaret',
+    season: '2026',
+    genre: 'Cabaret / musical revue',
+    tickets: '72 tickets sold',
+    revenue: '$2,520.00',
+    notes:
+      'Single ticket type (72 sold). A cabaret/revue event — our lowest recent draw, useful as the low-end benchmark for niche or specialty programming.',
+  },
+]
+
 export const DEFAULT_SETTINGS = {
   theaterName: '',
   seasonYear: String(new Date().getFullYear() + 1),
@@ -31,19 +68,11 @@ export const DEFAULT_SETTINGS = {
   scoreBlend: 50,
   // Real box-office results from past productions at this venue. Used as the
   // local demand benchmark when the AI scores draw / audience appeal and when
-  // it compares plays. Pre-seeded with the most recent production.
-  pastProductions: [
-    {
-      id: 'tkam',
-      title: 'To Kill a Mockingbird',
-      season: '2026',
-      genre: 'Drama (stage adaptation of a classic novel)',
-      tickets: '483 tickets sold (477 paid + 6 comps)',
-      revenue: '$9,661.81',
-      notes:
-        'Attendance by type: Senior 271, Adult 186, Student 20, Comp 6. Older-adult and adult skew. A recognizable literary title was our strongest recent draw — use it as the high-water mark for local box-office demand.',
-    },
-  ],
+  // it compares plays. Pre-seeded from SEED_PRODUCTIONS.
+  pastProductions: SEED_PRODUCTIONS.map((p) => ({ ...p })),
+  // Tracks which built-in seed set has been merged in, so bumping the seed set
+  // adds the new ones once for existing users without resurrecting deletions.
+  pastSeedVersion: PAST_SEED_VERSION,
   // Optional team cloud sync (Supabase). Empty = local-only.
   supabaseUrl: '',
   supabaseKey: '',
@@ -53,7 +82,7 @@ export const DEFAULT_SETTINGS = {
 }
 
 // Visible build tag so it's unambiguous which deployed version is loaded.
-export const APP_VERSION = '25'
+export const APP_VERSION = '26'
 
 // AI venue-fit scoring categories (each rated 1–10 for the user's venue).
 export const FIT_CATEGORIES = [

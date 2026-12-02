@@ -1,4 +1,9 @@
-import { DEFAULT_SETTINGS, SEASON_FACTORS } from '../constants.js'
+import {
+  DEFAULT_SETTINGS,
+  SEASON_FACTORS,
+  SEED_PRODUCTIONS,
+  PAST_SEED_VERSION,
+} from '../constants.js'
 
 const PLAYS_KEY = 'psg_plays'
 const SETTINGS_KEY = 'psg_settings'
@@ -91,17 +96,41 @@ export function savePlays(plays) {
   localStorage.setItem(PLAYS_KEY, JSON.stringify(plays))
 }
 
+// Merges any built-in seed productions the user hasn't seen yet (by id) into
+// their list, once per seed version. Gated by `baseVersion` — pass the version
+// that the incoming list was saved under (local settings, or a cloud board's
+// shared version) so an older set re-seeds exactly once and later deletions of
+// seeded items aren't resurrected. Returns a new settings object.
+export function mergeSeedProductions(settings, baseVersion) {
+  const current = Number(
+    baseVersion != null ? baseVersion : settings?.pastSeedVersion,
+  ) || 0
+  const list = Array.isArray(settings?.pastProductions) ? settings.pastProductions : []
+  if (current >= PAST_SEED_VERSION) {
+    return { ...settings, pastProductions: list, pastSeedVersion: PAST_SEED_VERSION }
+  }
+  const haveIds = new Set(list.map((p) => p?.id).filter(Boolean))
+  const additions = SEED_PRODUCTIONS.filter((p) => !haveIds.has(p.id)).map((p) => ({ ...p }))
+  return {
+    ...settings,
+    pastProductions: [...list, ...additions],
+    pastSeedVersion: PAST_SEED_VERSION,
+  }
+}
+
 export function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY)
     if (!raw) return { ...DEFAULT_SETTINGS }
     const parsed = JSON.parse(raw)
     // Merge so new default fields appear for users with older saved settings.
-    return {
+    const merged = {
       ...DEFAULT_SETTINGS,
       ...parsed,
       maxScore: Number(parsed.maxScore) || DEFAULT_SETTINGS.maxScore,
     }
+    // Add any newly-seeded past productions once (respects prior deletions).
+    return mergeSeedProductions(merged, parsed.pastSeedVersion)
   } catch {
     return { ...DEFAULT_SETTINGS }
   }

@@ -20,6 +20,7 @@ import {
   saveMatrices,
   emptyMatrix,
   normalizeMatrices,
+  mergeSeedProductions,
 } from './lib/storage.js'
 import {
   cloudConfigured,
@@ -72,7 +73,11 @@ export default function App() {
     lastSyncedJson.current = JSON.stringify(data)
     if (Array.isArray(data.plays)) setPlays(data.plays)
     if (data.shared && typeof data.shared === 'object') {
-      setSettings((prev) => ({ ...prev, ...data.shared }))
+      // Gate the seed-merge on the BOARD's version (not this device's), so a
+      // board saved before a seed was added picks it up exactly once.
+      setSettings((prev) =>
+        mergeSeedProductions({ ...prev, ...data.shared }, data.shared.pastSeedVersion),
+      )
     }
     if (Array.isArray(data.matrices)) setMatrices(normalizeMatrices(data.matrices))
     else if (data.matrix) setMatrices(normalizeMatrices([data.matrix]))
