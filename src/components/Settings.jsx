@@ -17,6 +17,38 @@ export default function Settings({ settings, onSave, onResetAll, syncStatus }) {
   const [draft, setDraft] = useState(() => structuredClone(settings))
   const [keyTest, setKeyTest] = useState({ status: 'idle', message: '' })
   const [cloudTest, setCloudTest] = useState({ status: 'idle', message: '' })
+  const [showKey, setShowKey] = useState(false)
+
+  async function copy(text, label) {
+    const value = (text || '').trim()
+    if (!value) {
+      toast('Nothing to copy yet — fill this in first.', 'error')
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(value)
+      toast(`${label} copied`, 'success')
+    } catch {
+      toast('Could not copy automatically. Tap Show, then press and hold to copy.', 'error')
+    }
+  }
+
+  function copyShareInvite() {
+    if (!draft.supabaseUrl?.trim() || !draft.supabaseKey?.trim() || !draft.boardCode?.trim()) {
+      toast('Fill in all three Team Cloud Sync fields first.', 'error')
+      return
+    }
+    const msg = [
+      'Join our Play Scoring Guide board. Open the app, go to Settings → Team Cloud Sync, enter your name, paste these three values, then Test connection and Save:',
+      '',
+      `Supabase Project URL: ${draft.supabaseUrl.trim()}`,
+      `Supabase anon key: ${draft.supabaseKey.trim()}`,
+      `Board code: ${draft.boardCode.trim()}`,
+      '',
+      'Use your own Anthropic API key for research (do not use mine).',
+    ].join('\n')
+    copy(msg, 'Invite')
+  }
 
   async function handleTestCloud() {
     setCloudTest({ status: 'testing', message: '' })
@@ -329,7 +361,16 @@ export default function Settings({ settings, onSave, onResetAll, syncStatus }) {
             </p>
           </div>
           <div>
-            <label className="field-label">Supabase Project URL</label>
+            <div className="flex items-center justify-between">
+              <label className="field-label">Supabase Project URL</label>
+              <button
+                type="button"
+                className="text-xs font-medium text-accent hover:text-primary"
+                onClick={() => copy(draft.supabaseUrl, 'Project URL')}
+              >
+                Copy
+              </button>
+            </div>
             <input
               className="field-input font-mono"
               value={draft.supabaseUrl}
@@ -342,21 +383,52 @@ export default function Settings({ settings, onSave, onResetAll, syncStatus }) {
             />
           </div>
           <div>
-            <label className="field-label">Supabase anon key</label>
+            <div className="flex items-center justify-between">
+              <label className="field-label">Supabase anon key</label>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  className="text-xs font-medium text-accent hover:text-primary"
+                  onClick={() => setShowKey((v) => !v)}
+                >
+                  {showKey ? 'Hide' : 'Show'}
+                </button>
+                <button
+                  type="button"
+                  className="text-xs font-medium text-accent hover:text-primary"
+                  onClick={() => copy(draft.supabaseKey, 'Anon key')}
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
             <input
-              type="password"
+              type={showKey ? 'text' : 'password'}
               className="field-input font-mono"
               value={draft.supabaseKey}
               onChange={(e) => {
                 set('supabaseKey', e.target.value)
                 setCloudTest({ status: 'idle', message: '' })
               }}
-              placeholder="eyJ… (safe to share with your board)"
+              placeholder="eyJ… or sb_publishable_… (safe to share with your board)"
               autoComplete="off"
             />
+            <p className="mt-1 text-xs text-slate-400">
+              Safe to share with your board. Tap <strong>Copy</strong> to grab it (iPad won't let you
+              copy from the hidden field directly).
+            </p>
           </div>
           <div>
-            <label className="field-label">Board code</label>
+            <div className="flex items-center justify-between">
+              <label className="field-label">Board code</label>
+              <button
+                type="button"
+                className="text-xs font-medium text-accent hover:text-primary"
+                onClick={() => copy(draft.boardCode, 'Board code')}
+              >
+                Copy
+              </button>
+            </div>
             <input
               className="field-input"
               value={draft.boardCode}
@@ -368,6 +440,16 @@ export default function Settings({ settings, onSave, onResetAll, syncStatus }) {
               autoComplete="off"
             />
           </div>
+        </div>
+
+        <div className="mt-4 rounded-md bg-slate-50 p-3">
+          <button type="button" className="btn-accent w-full sm:w-auto" onClick={copyShareInvite}>
+            Copy invite for a board member
+          </button>
+          <p className="mt-2 text-xs text-slate-500">
+            Copies a ready-to-send message with all three values and instructions. Paste it into a
+            text or email to your board member.
+          </p>
         </div>
         <div className="mt-3 flex items-center gap-3">
           <button
