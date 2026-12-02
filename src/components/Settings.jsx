@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { DEFAULT_MAX_SCORE, FIT_CATEGORIES } from '../constants.js'
 import { testApiKey } from '../lib/anthropic.js'
 import { cloudLoad, cloudConfigured } from '../lib/cloud.js'
+import { uid } from '../lib/storage.js'
 import { useToast } from './Toast.jsx'
 
 const SYNC_LABEL = {
@@ -48,6 +49,30 @@ export default function Settings({ settings, onSave, onResetAll, syncStatus }) {
 
   function set(field, value) {
     setDraft((d) => ({ ...d, [field]: value }))
+  }
+
+  // ---- Past productions (box-office benchmark) ----
+  const pastProductions = Array.isArray(draft.pastProductions) ? draft.pastProductions : []
+
+  function addProduction() {
+    set('pastProductions', [
+      ...pastProductions,
+      { id: uid(), title: '', season: '', genre: '', tickets: '', revenue: '', notes: '' },
+    ])
+  }
+
+  function updateProduction(id, field, value) {
+    set(
+      'pastProductions',
+      pastProductions.map((p) => (p.id === id ? { ...p, [field]: value } : p)),
+    )
+  }
+
+  function removeProduction(id) {
+    set(
+      'pastProductions',
+      pastProductions.filter((p) => p.id !== id),
+    )
   }
 
   function handleSave() {
@@ -155,6 +180,98 @@ export default function Settings({ settings, onSave, onResetAll, syncStatus }) {
         <p className="mt-3 text-xs text-slate-400">
           Fit is scored 1–10 in five categories: {FIT_CATEGORIES.map((c) => c.label).join(', ')}.
         </p>
+      </div>
+
+      <div className="card p-5">
+        <h3 className="mb-2 text-base font-semibold text-slate-800">Past Productions (Box Office)</h3>
+        <p className="mb-4 text-sm text-slate-500">
+          Your real ticket sales and revenue from past shows. The AI uses these as the{' '}
+          <strong>demand benchmark for your specific audience</strong> — so Venue Fit draw scores,
+          comparisons, and season recommendations are calibrated against what actually sold here, not
+          just a title's national popularity. This is shared with your team.
+        </p>
+
+        {pastProductions.length === 0 && (
+          <p className="mb-4 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-500">
+            No past productions yet. Add one to give the AI a real-world yardstick for ticket sales.
+          </p>
+        )}
+
+        <div className="space-y-4">
+          {pastProductions.map((p) => (
+            <div key={p.id} className="rounded-lg border border-slate-200 p-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label className="field-label">Show title</label>
+                  <input
+                    className="field-input"
+                    value={p.title || ''}
+                    onChange={(e) => updateProduction(p.id, 'title', e.target.value)}
+                    placeholder="e.g. To Kill a Mockingbird"
+                  />
+                </div>
+                <div>
+                  <label className="field-label">Season / year</label>
+                  <input
+                    className="field-input"
+                    value={p.season || ''}
+                    onChange={(e) => updateProduction(p.id, 'season', e.target.value)}
+                    placeholder="e.g. 2026"
+                  />
+                </div>
+                <div>
+                  <label className="field-label">Genre</label>
+                  <input
+                    className="field-input"
+                    value={p.genre || ''}
+                    onChange={(e) => updateProduction(p.id, 'genre', e.target.value)}
+                    placeholder="e.g. Drama (adaptation)"
+                  />
+                </div>
+                <div>
+                  <label className="field-label">Tickets sold</label>
+                  <input
+                    className="field-input"
+                    value={p.tickets || ''}
+                    onChange={(e) => updateProduction(p.id, 'tickets', e.target.value)}
+                    placeholder="e.g. 483 (477 paid + 6 comps)"
+                  />
+                </div>
+                <div>
+                  <label className="field-label">Box-office revenue</label>
+                  <input
+                    className="field-input"
+                    value={p.revenue || ''}
+                    onChange={(e) => updateProduction(p.id, 'revenue', e.target.value)}
+                    placeholder="e.g. $9,661.81"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="field-label">Notes (audience makeup, lessons)</label>
+                  <textarea
+                    className="field-input min-h-[70px]"
+                    value={p.notes || ''}
+                    onChange={(e) => updateProduction(p.id, 'notes', e.target.value)}
+                    placeholder="e.g. Senior 271 / Adult 186 / Student 20. Skewed older; recognizable title drove sales."
+                  />
+                </div>
+              </div>
+              <div className="mt-3 flex justify-end">
+                <button
+                  type="button"
+                  className="text-sm font-medium text-red-600 hover:text-red-700"
+                  onClick={() => removeProduction(p.id)}
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <button type="button" className="btn-ghost mt-4" onClick={addProduction}>
+          + Add a past production
+        </button>
       </div>
 
       <div className="card p-5">

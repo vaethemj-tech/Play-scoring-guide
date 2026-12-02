@@ -55,6 +55,33 @@ export async function testApiKey(apiKey) {
   return true
 }
 
+// Formats the venue's real past-production box-office results into a prompt
+// block. These actual local numbers are the best benchmark for how a new play
+// will draw for THIS audience, so the AI is told to calibrate draw/appeal
+// against them rather than against national popularity. Returns '' if none.
+function benchmarkBlock(settings) {
+  const list = Array.isArray(settings.pastProductions)
+    ? settings.pastProductions.filter((p) => p && p.title?.trim())
+    : []
+  if (!list.length) return ''
+  const lines = list
+    .map((p) => {
+      const bits = [
+        p.season?.trim(),
+        p.genre?.trim(),
+        p.tickets?.trim() && `${p.tickets.trim()} sold`,
+        p.revenue?.trim() && `${p.revenue.trim()} box office`,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+      return `- "${p.title.trim()}"${bits ? ` — ${bits}` : ''}${
+        p.notes?.trim() ? `\n    ${p.notes.trim()}` : ''
+      }`
+    })
+    .join('\n')
+  return `\n\nPAST PRODUCTIONS AT THIS VENUE (real box-office results — this is the demand benchmark for this specific local audience; calibrate draw and audience-appeal judgments against these ACTUAL numbers, not national popularity):\n${lines}`
+}
+
 function buildPrompt(play, settings) {
   const market = settings.theaterName
     ? `the community/regional theater market relevant to "${settings.theaterName}"`
@@ -75,7 +102,7 @@ PLAY
 VENUE (score how well this play fits THIS specific venue and audience):
 - Type: ${settings.venueType || 'community theater'}
 - Location: ${settings.venueLocation || 'unknown'}
-- Audience & space notes: ${settings.audienceNotes || 'n/a'}
+- Audience & space notes: ${settings.audienceNotes || 'n/a'}${benchmarkBlock(settings)}
 
 Research and report on, with reference to ${market}:
 1. Current licensing/royalty costs from major publishers (Samuel French / Concord Theatricals, Dramatists Play Service, Music Theatre International, Playscripts). Include amateur/community per-performance or package costs where available.
@@ -89,7 +116,7 @@ Then score the play's fit for the venue above on a 1–10 scale per category (10
 - demographicAppeal: resonates with this location's community audience; give weight to a recognizable playwright and to familiar source material
 - stagingFit: works within a flexible/minimal set, small cast, limited wing/fly space
 - affordability: driven PRIMARILY by the actual licensing/royalty price you found (the same figure you put in rightsCost), plus production budget. Guide: clearly low/nominal rights (roughly under ~$100 per performance, or a small flat package) = 8–10; moderate (~$100–175 per performance) = 5–7; high or premium (large musicals, heavy royalties, roughly over ~$200 per performance) = 1–4. If no price is listed, estimate from the publisher and type of show, lean conservative, and do NOT default to a high score. This score MUST be consistent with rightsCost — an expensive show cannot score high on affordability.
-- localDraw: likely to sell tickets in this local market — give meaningful weight to the playwright's fame and to recognizable source material (a play adapted from a popular book or film carries built-in title recognition that boosts draw)
+- localDraw: likely to sell tickets in this local market — give meaningful weight to the playwright's fame and to recognizable source material (a play adapted from a popular book or film carries built-in title recognition that boosts draw). If PAST PRODUCTIONS are listed above, calibrate against them: a play you'd expect to match or beat the venue's best recent box-office result earns a high score (8–10); one likely to draw well below it earns a lower score. Also weigh demographicAppeal against the audience makeup those past results reveal.
 
 Keep the fit scores internally consistent with the research (affordability with rightsCost, stagingFit with production complexity).
 
@@ -427,9 +454,9 @@ ${research}`
     })
     .join('\n\n---\n\n')
 
-  return `You are advising the board of ${settings.theaterName || 'a community theater'} on which play(s) to program for their venue: a ${settings.venueType || 'community theater'} in ${settings.venueLocation || 'their area'}. Audience & space: ${settings.audienceNotes || 'n/a'}.
+  return `You are advising the board of ${settings.theaterName || 'a community theater'} on which play(s) to program for their venue: a ${settings.venueType || 'community theater'} in ${settings.venueLocation || 'their area'}. Audience & space: ${settings.audienceNotes || 'n/a'}.${benchmarkBlock(settings)}
 
-Compare and contrast the plays below using ALL of: the board's subjective score, the venue-fit score (how well each suits this specific space and audience), and the market research.
+Compare and contrast the plays below using ALL of: the board's subjective score, the venue-fit score (how well each suits this specific space and audience), and the market research. When judging box-office potential, ground it in the venue's real past results above where they are provided.
 
 Cover the key trade-offs: artistic value, audience/demographic appeal, licensing cost and availability, staging fit for the venue, production budget, and local box-office potential. Note where the signals agree or disagree (e.g. a high board score but weak venue fit, or great fit but expensive rights). Then give a clear recommendation that ranks the plays for the season, with a one-sentence rationale for the top choice.
 
@@ -511,7 +538,7 @@ export async function runBalanceReview(matrix, shows, settings) {
     return `${f.label} -> ${vals.join(' | ')}`
   }).join('\n')
 
-  const prompt = `You are a theater programming advisor for ${settings.theaterName || 'a community theater'} (${settings.venueType || 'venue'}${settings.venueLocation ? ', ' + settings.venueLocation : ''}). Review the balance of this season. The fourth slot ("${wildcardLabel}") is the flexible/open slot — if it already has values, factor them in; if it is blank, recommend what it should provide.
+  const prompt = `You are a theater programming advisor for ${settings.theaterName || 'a community theater'} (${settings.venueType || 'venue'}${settings.venueLocation ? ', ' + settings.venueLocation : ''}). Review the balance of this season. The fourth slot ("${wildcardLabel}") is the flexible/open slot — if it already has values, factor them in; if it is blank, recommend what it should provide.${benchmarkBlock(settings)}
 
 SEASON MATRIX (factor -> each show's value):
 ${lines}
@@ -555,7 +582,7 @@ export async function runSeasonRecommendation(seed, otherPlays, settings) {
       )
       .join('\n') || '(none entered yet)'
 
-  const prompt = `You are a theater programming advisor for ${settings.theaterName || 'a community theater'} (${settings.venueType || 'venue'}${settings.venueLocation ? ', ' + settings.venueLocation : ''}). Audience & space: ${settings.audienceNotes || 'n/a'}.
+  const prompt = `You are a theater programming advisor for ${settings.theaterName || 'a community theater'} (${settings.venueType || 'venue'}${settings.venueLocation ? ', ' + settings.venueLocation : ''}). Audience & space: ${settings.audienceNotes || 'n/a'}.${benchmarkBlock(settings)}
 
 The board has chosen this show for the season:
 ${showFacts(seed)}

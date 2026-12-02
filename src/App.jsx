@@ -170,6 +170,7 @@ export default function App() {
     settings.venueLocation,
     settings.audienceNotes,
     settings.scoreBlend,
+    settings.pastProductions,
   ])
 
   // Presence heartbeat — let teammates know this member is online.

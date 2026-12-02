@@ -35,6 +35,7 @@ export function buildSharedData(plays, settings, matrices) {
       venueLocation: settings.venueLocation,
       audienceNotes: settings.audienceNotes,
       scoreBlend: settings.scoreBlend,
+      pastProductions: settings.pastProductions,
     },
   }
 }

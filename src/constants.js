@@ -29,6 +29,21 @@ export const DEFAULT_SETTINGS = {
     'Intimate flexible black box (~50–100 seats). Suburban Long Island community audience: multi-generational, families and older adults, value-conscious, drawn to recognizable titles, comedies, musicals, and relatable contemporary drama. Limited wing/fly space and a modest production budget.',
   // How much the user's own score counts vs. the AI venue-fit score (0–100).
   scoreBlend: 50,
+  // Real box-office results from past productions at this venue. Used as the
+  // local demand benchmark when the AI scores draw / audience appeal and when
+  // it compares plays. Pre-seeded with the most recent production.
+  pastProductions: [
+    {
+      id: 'tkam',
+      title: 'To Kill a Mockingbird',
+      season: '2026',
+      genre: 'Drama (stage adaptation of a classic novel)',
+      tickets: '483 tickets sold (477 paid + 6 comps)',
+      revenue: '$9,661.81',
+      notes:
+        'Attendance by type: Senior 271, Adult 186, Student 20, Comp 6. Older-adult and adult skew. A recognizable literary title was our strongest recent draw — use it as the high-water mark for local box-office demand.',
+    },
+  ],
   // Optional team cloud sync (Supabase). Empty = local-only.
   supabaseUrl: '',
   supabaseKey: '',
@@ -38,7 +53,7 @@ export const DEFAULT_SETTINGS = {
 }
 
 // Visible build tag so it's unambiguous which deployed version is loaded.
-export const APP_VERSION = '24'
+export const APP_VERSION = '25'
 
 // AI venue-fit scoring categories (each rated 1–10 for the user's venue).
 export const FIT_CATEGORIES = [
