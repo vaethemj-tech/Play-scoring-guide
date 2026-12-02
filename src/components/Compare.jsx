@@ -3,6 +3,7 @@ import EmptyState from './EmptyState.jsx'
 import ScoreBadge from './ScoreBadge.jsx'
 import { Sparkles, Download } from './Icons.jsx'
 import RichText from './RichText.jsx'
+import BenchmarkPanel from './BenchmarkPanel.jsx'
 import { generateReport } from '../lib/pdf.js'
 import {
   getScore,
@@ -146,6 +147,9 @@ export default function Compare({ plays, settings }) {
         />
       ) : (
         <>
+          {/* Past-production benchmark for context */}
+          <BenchmarkPanel settings={settings} className="mb-6" />
+
           {/* AI compare & contrast */}
           <div className="card mb-6 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -314,6 +318,30 @@ export default function Compare({ plays, settings }) {
                       <RatingChip value={p.research?.audienceAppealRating} kind="appeal" />
                     </Cell>
                   ))}
+                </Row>
+                <Row label="Projected local draw">
+                  {selected.map((p) => {
+                    const d = Number(p.research?.fit?.localDraw) || 0
+                    if (!d) {
+                      return (
+                        <Cell key={p.id}>
+                          <span className="italic text-slate-400">Not scored</span>
+                        </Cell>
+                      )
+                    }
+                    const tone = d >= 8 ? 'good' : d >= 5 ? 'mid' : 'bad'
+                    const label = d >= 8 ? 'High' : d >= 5 ? 'Medium' : 'Low'
+                    return (
+                      <Cell key={p.id}>
+                        <span
+                          className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${RATING_CLASSES[tone]}`}
+                        >
+                          {label} · {d}/10
+                        </span>
+                        <span className="mt-1 block text-xs text-slate-400">vs. past results above</span>
+                      </Cell>
+                    )
+                  })}
                 </Row>
                 {researchRows.map(([label, key]) => (
                   <Row key={key} label={label}>

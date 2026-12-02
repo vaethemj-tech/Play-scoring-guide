@@ -2,6 +2,7 @@ import { useState } from 'react'
 import EmptyState from './EmptyState.jsx'
 import { Sparkles } from './Icons.jsx'
 import RichText from './RichText.jsx'
+import BenchmarkPanel from './BenchmarkPanel.jsx'
 import { SEASON_FACTORS } from '../constants.js'
 import { sortByMetric } from '../lib/scoring.js'
 import { emptyMatrix, uid } from '../lib/storage.js'
@@ -245,6 +246,8 @@ export default function SeasonMatrix({ plays, matrices, setMatrices, settings })
         4th slot — empty by default, but you can rename its header and fill it in by hand. You can
         include any of these options in the exported PDF.
       </p>
+
+      <BenchmarkPanel settings={settings} className="mb-4" />
 
       {!hasKey && (
         <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
