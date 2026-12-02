@@ -22,7 +22,8 @@ export const GENRES = [
 // list grows so existing users/boards pick up the additions once.
 // Bumped to 3 to recover devices/boards that a buggy merge left stuck on just
 // the first seed; the gate fix in storage.js ensures the re-seed actually runs.
-export const PAST_SEED_VERSION = 3
+// Bumped to 4 to add eight more real past productions.
+export const PAST_SEED_VERSION = 4
 export const SEED_PRODUCTIONS = [
   {
     id: 'tkam',
@@ -54,6 +55,86 @@ export const SEED_PRODUCTIONS = [
     notes:
       'Single ticket type (72 sold). A cabaret/revue event — our lowest recent draw, useful as the low-end benchmark for niche or specialty programming.',
   },
+  {
+    id: 'potus',
+    title: 'POTUS',
+    season: '',
+    genre: 'Comedy (Selina Fillinger)',
+    tickets: '376 tickets sold (363 paid + 13 comps)',
+    revenue: '$8,046.47',
+    notes:
+      'Attendance by type: Adult 236, Senior 121, Student 6. Strongly adult-leaning. A contemporary comedy and one of our biggest draws — close to the top of our range.',
+  },
+  {
+    id: 'view-from-the-bridge',
+    title: 'A View From The Bridge',
+    season: '',
+    genre: 'Drama (Arthur Miller)',
+    tickets: '345 tickets sold (319 paid + 26 comps)',
+    revenue: '$6,616.95',
+    notes:
+      'Attendance by type: Senior 162, Adult 147, Student 10. A classic Arthur Miller drama; one of our strongest straight-play draws.',
+  },
+  {
+    id: 'of-mice-and-men',
+    title: 'Of Mice and Men',
+    season: '',
+    genre: 'Drama (Steinbeck adaptation)',
+    tickets: '279 tickets sold (274 paid + 5 comps)',
+    revenue: '$5,898.29',
+    notes:
+      'Attendance by type: Adult 166, Senior 96, Student 12. A recognizable literary classic; strong draw, adult-leaning.',
+  },
+  {
+    id: 'five-lesbians-eating-quiche',
+    title: 'Five Lesbians Eating Quiche',
+    season: '',
+    genre: 'Comedy',
+    tickets: '270 tickets sold (263 paid + 7 comps)',
+    revenue: '$5,685.85',
+    notes:
+      'Attendance by type: Adult 153, Senior 102, Student 8. A comedy with strong adult appeal; above-average draw.',
+  },
+  {
+    id: 'gimme-a-minute-festival',
+    title: 'Gimme A Minute (One-Minute Play Festival)',
+    season: '',
+    genre: 'Festival / special event',
+    tickets: '149 tickets sold (148 paid + 1 comp)',
+    revenue: '$5,180.00',
+    notes:
+      'Single cabaret-style ticket (148 sold). A one-minute play festival — a non-standard format that still drew well; useful benchmark for special events.',
+  },
+  {
+    id: 'the-revolutionists',
+    title: 'The Revolutionists',
+    season: '',
+    genre: 'Comedy-drama (Lauren Gunderson)',
+    tickets: '185 tickets sold (179 paid + 6 comps)',
+    revenue: '$3,883.37',
+    notes:
+      'Attendance by type: Adult 113, Senior 56, Student 10. A contemporary comedy-drama; solid mid-level draw.',
+  },
+  {
+    id: 'as-bees-in-honey-drown',
+    title: 'As Bees in Honey Drown',
+    season: '',
+    genre: 'Comedy-drama (Douglas Carter Beane)',
+    tickets: '164 tickets sold (156 paid + 8 comps)',
+    revenue: '$3,300.27',
+    notes:
+      'Attendance by type: Adult 95, Senior 49, Student 12. A contemporary comedy-drama; mid-level draw, adult-leaning.',
+  },
+  {
+    id: 'hedda-gabler',
+    title: 'Hedda Gabler',
+    season: '',
+    genre: 'Drama (Henrik Ibsen)',
+    tickets: '104 tickets sold (92 paid + 12 comps)',
+    revenue: '$1,548.22',
+    notes:
+      'Attendance by type: Half-price 36, Senior 29, Adult 25, Student 2. A classic Ibsen drama and our lowest-drawing straight play — a cautionary low-end benchmark for heavier classics.',
+  },
 ]
 
 export const DEFAULT_SETTINGS = {
@@ -84,7 +165,7 @@ export const DEFAULT_SETTINGS = {
 }
 
 // Visible build tag so it's unambiguous which deployed version is loaded.
-export const APP_VERSION = '33'
+export const APP_VERSION = '34'
 
 // AI venue-fit scoring categories (each rated 1–10 for the user's venue).
 export const FIT_CATEGORIES = [
