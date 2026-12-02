@@ -538,11 +538,27 @@ export async function runBalanceReview(matrix, shows, settings) {
     return `${f.label} -> ${vals.join(' | ')}`
   }).join('\n')
 
+  // Per-show projected draw, so the box-office comparison is grounded.
+  const drawLines = shows
+    .map((p, i) => {
+      if (!p) return null
+      const d = Number(p.research?.fit?.localDraw) || 0
+      const draw = d ? `projected draw ${d}/10` : 'not yet researched (no draw score)'
+      const appeal =
+        p.research?.audienceAppealRating && p.research.audienceAppealRating !== 'Unknown'
+          ? `, audience appeal ${p.research.audienceAppealRating}`
+          : ''
+      return `- Show ${i + 1} "${p.title || 'untitled'}" (${p.genre || 'genre?'}): ${draw}${appeal}`
+    })
+    .filter(Boolean)
+    .join('\n')
+  const hasBenchmark = Boolean(benchmarkBlock(settings))
+
   const prompt = `You are a theater programming advisor for ${settings.theaterName || 'a community theater'} (${settings.venueType || 'venue'}${settings.venueLocation ? ', ' + settings.venueLocation : ''}). Review the balance of this season. The fourth slot ("${wildcardLabel}") is the flexible/open slot — if it already has values, factor them in; if it is blank, recommend what it should provide.${benchmarkBlock(settings)}
 
 SEASON MATRIX (factor -> each show's value):
 ${lines}
-
+${drawLines ? `\nPROPOSED SHOWS — projected draw (1–10 venue-fit draw score, calibrated so 8–10 ≈ your strongest past result and lower scores scale down toward your weakest):\n${drawLines}\n` : ''}
 Assess the season's overall balance and variety across genre, tone, cast size, technical/set/costume demands, audience draw, artistic risk, and time period. Point out redundancy (too much of one thing) and gaps (what's missing). Then recommend specifically what the WILDCARD show should provide to balance the season (e.g. "a small-cast contemporary drama to offset two heavier dramas").
 
 This theater does NOT produce musicals — do not recommend a musical for the Wildcard or elsewhere; suggest only non-musical plays.
@@ -553,9 +569,14 @@ Return ONLY a JSON object (no markdown, no code fences, no commentary) with exac
   "assessment": "1-2 plain-language sentences summarizing the season's balance",
   "strengths": ["2-4 short phrases on what's working — good variety or smart contrasts; one short line each"],
   "gaps": ["2-4 short phrases on redundancy or what's missing; one short line each"],
+  "boxOffice": [${
+    hasBenchmark
+      ? `"2-4 short lines on how the proposed shows are likely to draw versus the venue's PAST PRODUCTIONS above — name specific past shows where useful (e.g. 'likely to land between Beyond Therapy and Mockingbird'), and flag any show expected to under- or over-perform the recent average"`
+      : `"empty — no past productions were provided"`
+  }],
   "wildcard": "1-2 sentences naming specifically what the Wildcard (\\"${wildcardLabel}\\") slot should provide to balance the season"
 }
-Keep every bullet to a single short line (no sub-bullets, no markdown). Be concrete and board-ready.`
+${hasBenchmark ? '' : 'Return an empty array for "boxOffice" since no past results were given. '}Keep every bullet to a single short line (no sub-bullets, no markdown). Be concrete and board-ready.`
 
   const res = await callAnthropic(apiKey, {
     model: RESEARCH_MODEL,
@@ -588,10 +609,17 @@ function normalizeReview(data, rawText) {
     assessment: String(data.assessment || '').trim(),
     strengths: arr(data.strengths),
     gaps: arr(data.gaps),
+    boxOffice: arr(data.boxOffice),
     wildcard: String(data.wildcard || '').trim(),
   }
   // If nothing structured came back, keep the raw text so it isn't lost.
-  if (!out.assessment && !out.strengths.length && !out.gaps.length && !out.wildcard) {
+  if (
+    !out.assessment &&
+    !out.strengths.length &&
+    !out.gaps.length &&
+    !out.boxOffice.length &&
+    !out.wildcard
+  ) {
     return { raw: rawText || '' }
   }
   return out

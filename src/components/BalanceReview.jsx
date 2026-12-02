@@ -43,7 +43,7 @@ export default function BalanceReview({ data, wildcardLabel, className = '' }) {
     )
   }
 
-  const { balanceLabel, assessment, strengths = [], gaps = [], wildcard } = data
+  const { balanceLabel, assessment, strengths = [], gaps = [], boxOffice = [], wildcard } = data
   const slot = wildcardLabel?.trim() || 'Wildcard'
 
   return (
@@ -79,6 +79,16 @@ export default function BalanceReview({ data, wildcardLabel, className = '' }) {
           <PointList items={gaps} dot="bg-amber-500" />
         </div>
       </div>
+
+      {/* Box-office outlook vs. past productions */}
+      {boxOffice.length > 0 && (
+        <div className="rounded-lg border border-sky-200 bg-sky-50/50 p-4">
+          <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-sky-700">
+            Box-office outlook vs. past productions
+          </h4>
+          <PointList items={boxOffice} dot="bg-sky-500" />
+        </div>
+      )}
 
       {/* Wildcard recommendation */}
       {wildcard && (

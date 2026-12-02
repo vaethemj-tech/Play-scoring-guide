@@ -435,6 +435,9 @@ function reviewToText(r) {
   if (Array.isArray(r.gaps) && r.gaps.length) {
     parts.push('Watch-outs & gaps:\n' + r.gaps.map((s) => `- ${s}`).join('\n'))
   }
+  if (Array.isArray(r.boxOffice) && r.boxOffice.length) {
+    parts.push('Box-office outlook vs. past productions:\n' + r.boxOffice.map((s) => `- ${s}`).join('\n'))
+  }
   if (r.wildcard) parts.push(`Wildcard recommendation: ${r.wildcard}`)
   return parts.join('\n\n')
 }
